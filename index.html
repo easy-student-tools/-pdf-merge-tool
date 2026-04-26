@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student PDF Tool</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://unpkg.com/pdf-lib@1.17.1/dist/pdf-lib.min.js"></script>
+    <style>
+        body { font-family: sans-serif; background: #f0f2f5; text-align: center; padding: 20px; }
+        .card { background: white; padding: 20px; border-radius: 15px; box-shadow: 0 4px 8px rgba(0,0,0,0.1); max-width: 400px; margin: auto; }
+        h2 { color: #d93025; }
+        input { margin: 10px 0; width: 100%; border: 1px solid #ccc; padding: 10px; border-radius: 5px; box-sizing: border-box; }
+        button { background: #d93025; color: white; border: none; padding: 15px; width: 100%; border-radius: 5px; font-weight: bold; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h2>PDF Merge Tool</h2>
+        <p>2 PDF files select karein</p>
+        <input type="file" id="f1" accept="application/pdf">
+        <input type="file" id="f2" accept="application/pdf">
+        <button onclick="merge()">Merge & Download</button>
+    </div>
+    <script>
+        async function merge() {
+            const file1 = document.getElementById('f1').files[0];
+            const file2 = document.getElementById('f2').files[0];
+            if(!file1 || !file2) { alert("Dono files select karein!"); return; }
+            const lib = PDFLib;
+            const doc1 = await lib.PDFDocument.load(await file1.arrayBuffer());
+            const doc2 = await lib.PDFDocument.load(await file2.arrayBuffer());
+            const finalDoc = await lib.PDFDocument.create();
+            const p1 = await finalDoc.copyPages(doc1, doc1.getPageIndices());
+            p1.forEach(p => finalDoc.addPage(p));
+            const p2 = await finalDoc.copyPages(doc2, doc2.getPageIndices());
+            p2.forEach(p => finalDoc.addPage(p));
+            const bytes = await finalDoc.save();
+            const blob = new Blob([bytes], {type: "application/pdf"});
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "Merged_PDF.pdf";
+            a.click();
+        }
+    </script>
+</body>
+</html>
+
